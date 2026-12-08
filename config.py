@@ -12,7 +12,8 @@ Fail ini SELAMAT untuk di-commit; .env dan user_settings.json TIDAK.
 LALUAN DATA (Fasa 1 installer, 20 Ogos 2026):
   - ASSET_DIR  = folder aset baca sahaja (dibundel dalam pakej MSIX).
   - DATA_DIR   = folder data pengguna boleh tulis.
-    Mod frozen (versi installer): %LOCALAPPDATA%\\PustakaHadith
+    Mod frozen Windows:  %LOCALAPPDATA%\\PustakaHadith
+    Mod frozen macOS:    ~/Library/Application Support/PustakaHadith
     Mod pembangunan:              folder projek (tingkah laku tidak berubah).
   Semua fail boleh tulis (hadis.db, tetapan, bookmark, cache) mesti datang
   daripada DATA_DIR melalui pemalar pusat di bawah -- JANGAN kira laluan
@@ -29,13 +30,20 @@ from pathlib import Path
 ASSET_DIR = Path(__file__).resolve().parent
 
 
+def _asas_data(platform: str, localappdata: str | None) -> Path:
+    """Folder asas data pengguna mengikut platform."""
+    if platform == "darwin":
+        # macOS tiada LOCALAPPDATA; ikut konvensyen Apple.
+        return Path.home() / "Library" / "Application Support"
+    if localappdata:
+        return Path(localappdata)
+    return Path.home() / "AppData" / "Local"
+
+
 def _data_dir() -> Path:
     """Folder data pengguna; dicipta jika belum wujud."""
     if getattr(sys, "frozen", False):
-        asas = os.environ.get("LOCALAPPDATA")
-        if not asas:
-            asas = str(Path.home() / "AppData" / "Local")
-        d = Path(asas) / "PustakaHadith"
+        d = _asas_data(sys.platform, os.environ.get("LOCALAPPDATA")) / "PustakaHadith"
     else:
         # Mod pembangunan kekal seperti sekarang: folder projek.
         d = ASSET_DIR
