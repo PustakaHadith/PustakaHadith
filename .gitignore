@@ -84,3 +84,10 @@ bf9c0680-b5ff-4d53-8fb8-376e148cbdee.json
 /mockup/
 /amiri-sample.html
 /hadyahadis-mockup.html
+
+# macOS (binaan lokal / GitHub Actions) - 8 Dis 2026
+dist-macos/
+*.dmg
+app.icns
+build-assets/
+.venv-mac/
