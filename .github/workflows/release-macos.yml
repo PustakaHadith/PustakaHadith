@@ -1,0 +1,84 @@
+# Release macOS — bina .app -> DMG -> GitHub Release.
+# Tag: v<versi>-macos (cth v1.2.0-macos). Boleh juga dicetus manual:
+#   Actions -> Release macOS -> Run workflow -> isi versi (cth 1.2.0).
+# Nota: jangan guna tag `v1.2.0` biasa — itu Release Windows.
+name: Release macOS
+on:
+  push:
+    tags: ["v*-macos"]
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: "Versi tanpa v (contoh 1.2.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-macos
+  cancel-in-progress: false
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Tentukan versi
+        id: versi
+        run: |
+          set -euo pipefail
+          V="${{ inputs.versi }}"
+          if [ -z "$V" ]; then
+            V="${{ github.ref_name }}"
+            V="${V#v}"
+            V="${V%-macos}"
+          fi
+          [ -n "$V" ] || { echo "GAGAL: versi tidak diketahui" >&2; exit 1; }
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          echo "Versi: $V"
+
+      - name: Cache aset data (db + indeks + model)
+        id: cache-aset
+        uses: actions/cache@v4
+        with:
+          path: build-assets
+          key: aset-v1.2.0 # naikkan bila data berubah
+
+      - name: Muat turun aset data (jika cache kosong)
+        if: steps.cache-aset.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          gh release download build-assets -R "${{ github.repository }}" -p 'build-assets.zip'
+          unzip -q build-assets.zip -d build-assets
+
+      - name: Ikon .icns
+        run: bash scripts/macos/jana_icns.sh
+
+      - name: Bina .app
+        run: bash scripts/macos/bina.sh
+
+      - name: Bungkus DMG
+        run: bash scripts/macos/bungkus_dmg.sh "${{ steps.versi.outputs.v }}"
+
+      - name: Sahkan DMG
+        run: ls -lh dist-macos/*.dmg
+
+      - name: Terbit Release macOS
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.versi.outputs.v }}-macos
+          name: PustakaHadith ${{ steps.versi.outputs.v }} (macOS Apple Silicon)
+          files: dist-macos/*.dmg
+          body_path: packaging/macos/teks_gatekeeper.md
+          prerelease: true
+          fail_on_unmatched_files: true

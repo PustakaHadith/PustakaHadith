@@ -17,12 +17,13 @@ fi
 
 echo "== 2/4 Venv + dependensi =="
 if [ ! -d .venv-mac ]; then
-  python3 -m venv .venv-mac
+  python -m venv .venv-mac
 fi
 # shellcheck disable=SC1091
 source .venv-mac/bin/activate
 python -m pip install --upgrade pip
-pip install -r requirements.txt pytest
+# pyinstaller tidak ada dalam requirements.txt (binaan Windows guna venv berasingan).
+pip install -r requirements.txt "pyinstaller>=6.10"
 
 echo "== 3/4 Ikon .icns =="
 if [ ! -f app.icns ]; then
