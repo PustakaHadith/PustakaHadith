@@ -89,5 +89,6 @@ bf9c0680-b5ff-4d53-8fb8-376e148cbdee.json
 dist-macos/
 *.dmg
 app.icns
+laporan-ui/
 build-assets/
 .venv-mac/

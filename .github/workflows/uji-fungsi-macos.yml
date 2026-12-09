@@ -1,0 +1,62 @@
+# Uji Fungsi macOS — ujian fungsian sebenar pada runner macOS (arm64) + tangkapan skrin UI.
+# Membuktikan DB/FTS/AI/UI berfungsi tanpa perlu Mac fizikal. RM0.
+# Aset data diambil dari Release `build-assets` (sama seperti binaan DMG).
+name: Uji Fungsi macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/uji-fungsi-macos.yml"
+      - "scripts/macos/uji_fungsi_macos.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-fungsi-macos
+  cancel-in-progress: true
+
+jobs:
+  uji:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Pasang dependensi
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Muat turun aset data (build-assets)
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          gh release download build-assets -R "${{ github.repository }}" -p 'build-assets.zip'
+          unzip -q build-assets.zip -d .
+          ls -lh hadis.db hadis_faiss.index hadis_id_map.pkl
+          ls -d .cache_models data fonts sunnah_map
+
+      - name: Jalankan ujian fungsian (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONIOENCODING: utf-8
+        run: python scripts/macos/uji_fungsi_macos.py
+
+      - name: Muat naik tangkapan skrin UI
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tangkapan-ui-macos
+          path: laporan-ui
+          if-no-files-found: warn
+          retention-days: 30
