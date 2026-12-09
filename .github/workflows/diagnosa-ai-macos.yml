@@ -1,0 +1,41 @@
+# Diagnosa AI macOS — cari punca segfault carian makna (faiss + torch).
+# Manual sahaja; bukan sebahagian aliran release.
+name: Diagnosa AI macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnosa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Pasang dependensi
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Muat turun aset data
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          gh release download build-assets -R "${{ github.repository }}" -p 'build-assets.zip'
+          unzip -oq build-assets.zip -d .
+          rm -f build-assets.zip
+
+      - name: Jalankan diagnosis
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/macos/diagnosa_ai_macos.py
