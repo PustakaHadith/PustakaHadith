@@ -2756,4 +2756,11 @@ pengesahan visual butang Kongsi FB (salin + tampal).
     `.app` terbundle belum diuji terus; UI/GPU + Gatekeeper masih
     perlukan Mac fizikal.
 
+13. **Landing macOS kekal "coming soon"** - keputusan pemilik 9 Dis:
+    landing `pustakahadith.my` KEKAL **"Sedang dalam pembangunan"**
+    (tiada pautan DMG awam) sehingga sekurang-kurangnya seorang
+    pengguna Mac mengesahkan DMG; pautan boleh diberi terus kepada
+    penguji. Release `v1.2.0-macos` kekal prerelease. Live disahkan
+    semula: teks coming soon ada, `arm64.dmg` tiada.
+
 **Keputusan: Windows tidak terjejas; `semak.py` 383/383; Fasa 0 lulus.**
