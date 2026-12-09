@@ -141,6 +141,7 @@ def main():
     from PyQt5.QtWidgets import QApplication
 
     from ui.app_qt import PustakaApp
+    from ui.helpers import PAGES
 
     app = QApplication([])
     app.setApplicationName("PustakaHadith")
@@ -157,8 +158,16 @@ def main():
 
     tangkapan = []
 
-    def _tangkapan(nama_fail, label):
-        _pam(1.2)
+    def _tangkapan(nama_fail, label, indeks=None):
+        _pam(2.0)
+        if indeks is not None:
+            assert w.stack.currentIndex() == indeks, (
+                f"halaman {w.stack.currentIndex()} != {indeks}")
+        # Offscreen: backing store kadangkala ketinggalan satu bingkai;
+        # repaint + pam kedua memastikan bingkai halaman semasa dirender.
+        w.repaint()
+        _pam(0.5)
+        w.repaint()
         imej = w.grab().toImage()
         assert not imej.isNull(), "grab() pulang imej kosong"
         assert _imej_bukan_kosong(imej), "tetingkap dirender kosong"
@@ -177,19 +186,25 @@ def main():
 
     def _ui_utama():
         w.go("home")
-        return _tangkapan("ui-1-utama.png", "Utama")
+        return _tangkapan("ui-1-utama.png", "Utama", PAGES["home"])
 
     def _ui_kitab():
+        # Render senarai hadis sebenar dari hadis.db (fallback offline).
         w.go("kitab")
-        return _tangkapan("ui-2-kitab.png", "Jelajah Kitab")
+        w.open_kitab("bukhari")
+        return _tangkapan("ui-2-kitab.png", "Jelajah Kitab (Bukhari)",
+                          PAGES["kitab"])
 
     def _ui_carian():
         w.go("search")
-        return _tangkapan("ui-3-carian.png", "Pencarian")
+        return _tangkapan("ui-3-carian.png", "Pencarian", PAGES["search"])
 
-    def _ui_tetapan():
-        w.go("settings")
-        return _tangkapan("ui-4-tetapan.png", "Tetapan")
+    def _ui_detail():
+        # Buka hadis sebenar (Bukhari No. 1) dari DB setempat.
+        w.open_by_ref("bukhari", 1, "kitab")
+        _pam(3.0)
+        return _tangkapan("ui-4-detail.png", "Detail Bukhari No. 1",
+                          PAGES["detail"])
 
     def _tutup():
         w.close()
@@ -198,9 +213,9 @@ def main():
 
     semak("Tetingkap utama dibina", _tetingkap)
     semak("Render halaman Utama", _ui_utama)
-    semak("Render halaman Jelajah Kitab", _ui_kitab)
+    semak("Render senarai hadis Bukhari", _ui_kitab)
     semak("Render halaman Pencarian", _ui_carian)
-    semak("Render halaman Tetapan", _ui_tetapan)
+    semak("Render detail hadis Bukhari No. 1", _ui_detail)
     semak("Tutup tetingkap", _tutup)
 
     print("== 5/5 Ringkasan ==", flush=True)
