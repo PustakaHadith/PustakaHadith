@@ -1,4 +1,4 @@
-﻿# Uji Fungsi macOS â€” ujian fungsian sebenar pada runner macOS (arm64) + tangkapan skrin UI.
+# Uji Fungsi macOS â€” ujian fungsian sebenar pada runner macOS (arm64) + tangkapan skrin UI.
 # Membuktikan DB/FTS/AI/UI berfungsi tanpa perlu Mac fizikal. RM0.
 # Aset data diambil dari Release `build-assets` (sama seperti binaan DMG).
 name: Uji Fungsi macOS
