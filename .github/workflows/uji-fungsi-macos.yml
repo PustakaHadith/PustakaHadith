@@ -1,4 +1,4 @@
-# Uji Fungsi macOS — ujian fungsian sebenar pada runner macOS (arm64) + tangkapan skrin UI.
+﻿# Uji Fungsi macOS â€” ujian fungsian sebenar pada runner macOS (arm64) + tangkapan skrin UI.
 # Membuktikan DB/FTS/AI/UI berfungsi tanpa perlu Mac fizikal. RM0.
 # Aset data diambil dari Release `build-assets` (sama seperti binaan DMG).
 name: Uji Fungsi macOS
@@ -42,7 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           gh release download build-assets -R "${{ github.repository }}" -p 'build-assets.zip'
-          unzip -q build-assets.zip -d .
+          unzip -oq build-assets.zip -d .
+          rm -f build-assets.zip
           ls -lh hadis.db hadis_faiss.index hadis_id_map.pkl
           ls -d .cache_models data fonts sunnah_map
 
