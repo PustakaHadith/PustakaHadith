@@ -2541,3 +2541,188 @@ pengesahan visual butang Kongsi FB (salin + tampal).
     semula dalam Tetapan, bukan binaan.
 
 **Keputusan semak.py: 0 GAGAL - 381 semakan (15 bahagian).**
+
+---
+
+## Sesi 53 - 24 November 2026 (buka max 85% + nav no. 2 + DB dipulihkan)
+
+1. **Penutup 24 November** - commit `04d10e4` menyimpan kod
+   `main.py` (panggil `_toggle_maksimum()` sebelum `show()` - buka
+   terus 85%, 1632x884 pada skrin 1080p) dan `ui/app_qt.py` (nav
+   **Utama, Jelajah Kitab, Pencarian, Simpan & Sejarah**). Kronologi
+   penuh ujian/rollback ada dalam Sesi 52 (entri 6-11).
+
+2. **DB dipulihkan + data baharu disalin** - selepas mesej
+   "API Key diperlukan ... X-API-Key" (service.hadis.my) dan Bukhari
+   lambat, data baharu disalin ke
+   `%LOCALAPPDATA%\PustakaHadith\hadis.db` (371,089,408 B - sama
+   dengan `dist\_internal\hadis.db`). Dist rasmi dikekalkan pada
+   binaan stabil 9 Okt; binaan 24 Nov disimpan sebagai
+   `PustakaHadith_24nov_navmax` (tidak dipadam).
+
+3. **Status** - perubahan kod max/nav kekal dalam repo (bukan dalam
+   exe rasmi). `semak.py` ketika itu 381/381; `BUILD_ALL.bat` belum
+   wujud - lihat Sesi 54/55.
+
+---
+
+## Sesi 54 - 25 November 2026 (v1.2.0 rasmi: cap versi, binaan, release, landing)
+
+1. **Cap versi 1.2.0** (commit `005c8a1`) - `VERSI.py` `1.1.0` →
+   `1.2.0`; `semak.py` lock `1.2.0`; `installer/build_msix.ps1`
+   manifest `1.2.0.0` + output `PustakaHadith_1.2.0_x64.msix`;
+   CHANGELOG seksyen `## 1.2.0 — 24 November 2026`.
+
+2. **Binaan edaran** - `dist\PustakaHadith` **6,167 fail /
+   1,695.3 MB** (tiada `blobs`; `snapshots` 470.4 MB, `hadis.db`
+   371.1 MB, `hadis_faiss.index` 95.5 MB, exe **77,914,064 B**
+   @ 25 Nov 13:45):
+   - ZIP portable `PustakaQH_dist\PustakaHadith-portable-1.2.0-x64.zip`
+     = **794,732,393 B** (13:51)
+   - MSIX `PustakaQH_dist\msix\PustakaHadith_1.2.0_x64.msix`
+     = **821,068,589 B** (13:53; manifest 1.2.0.0)
+   - Setup Inno `Output\PustakaHadith-Setup-1.2.0-x64.exe`
+     = **601,417,881 B** (19:36; `.iss` `Source` → `..\dist\PustakaHadith\*`)
+
+3. **GitHub Release v1.2.0** - published **2026-11-26 02:27Z**;
+   3 aset (Setup + ZIP + MSIX). SHA-256 fail tempatan disahkan
+   sama dengan aset release:
+   - Setup `fd8304cc16062eb1ea1b39b3c692ead937761144d17e46dbc6aa520e5ea0582a`
+   - ZIP `df81d0a70c7bed47515f7f4ab6ee156141f087aacfccf6f3182c6f4eb1b0b9a4`
+   - MSIX `d91ff2a156a0933b3190bbd19ea77ac270d956d08752622e55a8e6301c34793a`
+
+4. **Landing page v1.2.0** (repo parent) - commit `e69da85`
+   (24 Nov) + `edc9ea9` (25 Nov): 29 rujukan v1.2.0 - changelog
+   "Yang baharu dalam v1.2.0", kad Store/EXE/ZIP + pautan muat turun
+   v1.2.0, terjemahan ms+en; live di `https://pustakahadith.my`.
+
+5. **Dokumen baharu** - `BUILD_ALL.bat` (EXE + ZIP + MSIX sekali
+   gus), `installer/BUILD_MSIX.md` (193 baris), `SENAFAIL_V120.md`;
+   NOTA MSIX/binaan dikemas kini kemudian (Sesi 55).
+
+6. **Status** - Store: **v1.2.0** (landing: "certified & live");
+   tiada kod aplikasi berubah sejak 24 Nov; versi kekal **1.2.0**
+   (bukan 1.1.0).
+
+---
+
+## Sesi 55 - 8 Disember 2026 (audit rekod v1.2.0 + gate semak.py)
+
+1. **Aduan pengguna** - `SESI.md` masih berakhir Sesi 52 dan menyebut
+   "versi kekal 1.1.0", sedangkan versi semasa **1.2.0**. Semakan
+   bukti: `VERSI.py` = 1.2.0; GitHub Release v1.2.0 (3 aset,
+   published 26 Nov); SHA-256 fail tempatan == aset release;
+   landing `v1.2.0` live; dist/ZIP/MSIX/Setup 1.2.0 wujud.
+
+2. **Dokumentasi diselaraskan**:
+   - `SESI.md` - entri Sesi 53 + 54 + 55 ini.
+   - `MULA_SINI.md` (arkib) - ringkasan + 'Sesi Terakhir' →
+     **25 November 2026**, status **v1.2.0 LIVE**, **1 commit**
+     (`005c8a1`; kerja 24 Nov `04d10e4`).
+   - `README.md` - kiraan semakan `381` → **`383`** (sepadan
+     LULUS_CNT).
+   - `dokumen/perubahan/CHANGELOG.md` - rujukan sesi `56–57` →
+     `53–54`; ujian 1.2.0 → `383/383` (gate dikemas 8 Dis).
+   - `PustakaQH_dist\msix\NOTA.md` - 1.2.0 = **semasa**;
+     1.1.0 = sebelumnya.
+   - `PustakaQH_dist\NOTA.md` - artifak 1.2.0 + pokok binaan repo
+     `dist\PustakaHadith` (folder `PustakaQH_dist\PustakaHadith`
+     tiada lagi).
+
+3. **Gate `semak.py`** - **4 GAGAL → 0** (383/383):
+   - `BUILD_ALL.bat` CR=0 LF=92 → **CRLF** (92/92); ASCII kekal.
+   - MULA_SINI 'Sesi Terakhir' + ringkasan → 25 Nov (seiring git).
+   - README kiraan → 383.
+   Tiada kod aplikasi disentuh; versi kekal **1.2.0**.
+
+4. **Belum di-commit** - `installer/PustakaHadith.iss` (AppVersion
+   1.2.0 + `Source=..\dist\PustakaHadith\*`) dan `opencode.json`
+   (keputusan Sesi 49) kekal perubahan tempatan; `SESI.md`,
+   `MULA_SINI.md`, `README.md`, `CHANGELOG.md`, NOTA - juga belum
+   di-commit (peraturan: tunggu arahan).
+
+**Keputusan semak.py: 0 GAGAL - 383 semakan (15 bahagian).**
+
+---
+
+## Sesi 56 - 8 Disember 2026 (macOS Fasa A: selaras 1.2.0 + config + salin ke repo)
+
+1. **Skop** - Pelan `pustaka_macos\docs\superpowers\plans\2026-12-08-pustakahadith-macos.md`
+   (Pilihan A, RM0: GitHub Actions `macos-latest` -> `.app` -> DMG ->
+   Release). Fasa A = T1-T4 sahaja; versi kekal **1.2.0**;
+   **tiada commit/push** (tunggu arahan pemilik).
+
+2. **Satu-satunya perubahan kod aplikasi** - `config.py`:
+   `_asas_data(platform, localappdata)` baharu; `_data_dir()` mod frozen
+   kini macOS -> `~/Library/Application Support/PustakaHadith`
+   (dulu senyap jatuh ke `~/AppData/Local`). Windows kekal
+   `%LOCALAPPDATA%\PustakaHadith`; mod pembangunan tidak berubah.
+   Ujian baharu `tests/test_config.py` (3) - RED `AttributeError` ->
+   GREEN. Penuh: `pytest tests` 17 lulus; `semak.py` **383/383**.
+
+3. **Fail macOS disalin dari staging** (semua BAHARU, tiada fail sedia ada
+   ditimpa):
+   - `scripts/macos/{bina,bungkus_dmg,jana_icns,jalan}.sh`
+   - `packaging/macos/{README.md,teks_gatekeeper.md,app_icon_1024.png}`
+   - `PustakaHadith-macos.spec` (.app, arm64, bundle id
+     `my.pustakahadith.PustakaHadith`)
+   - `.github/workflows/ci-macos.yml` (macos-latest, Python 3.12,
+     `compileall` + `pytest test_db/test_config`; `semak_db || true`)
+   - `.gitattributes` (`*.sh text eol=lf`) + `.gitignore`
+     (`dist-macos/`, `*.dmg`, `app.icns`, `build-assets/`, `.venv-mac/`).
+
+4. **Penyelarasan 1.2.0 dalam draf** - cache key `aset-v1.0.3` ->
+   `aset-v1.2.0`; `workflow_dispatch` (input `versi`) pada
+   `release-macos`; contoh `1.1.0` -> `1.2.0`. Ikon:
+   `app_icon_1024.png` dijana dari `app.ico` (frame 256 -> 1024);
+   `jana_icns.sh` guna PNG kerana `sips` tidak sokong `.ico`.
+
+5. **Belum dijalankan** - CI macOS hanya berjalan selepas push (Fasa 0).
+   `release-macos.yml` belum disalin ke repo (T7, tag `v1.2.0-macos`
+   supaya Release Windows `v1.2.0` tidak ditimpa).
+
+6. **Commit + push (dibenarkan pemilik)**:
+   - `ff7a931` - `fix(config): folder data macOS ~/Library/Application Support`
+   - `17af1f2` - `build(macos): draf binaan macOS + CI (v1.2.0)` (11 fail)
+   - `git push origin main` -> `005c8a1..17af1f2`.
+
+7. **Fasa 0 HIJAU** - CI macOS
+   (https://github.com/PustakaHadith/PustakaHadith/actions/runs/47997567557)
+   pada `macos-latest`: **1.12 minit**, semua langkah lulus (setup-python
+   3.12, `pip install -r requirements.txt` + pytest, `compileall`,
+   `pytest tests/test_db.py tests/test_config.py`, `semak_db || true`).
+   CI Windows sedia ada juga hijau (runs/47997567482) - Windows tidak
+   terjejas.
+
+8. **Release `build-assets` (T6)** - aset data besar untuk binaan macOS
+   dimuat naik ke GitHub Release **prerelease** tag `build-assets`
+   (https://github.com/PustakaHadith/PustakaHadith/releases/tag/build-assets):
+   `build-assets.zip` **468.3 MB / 50 entri** (hadis.db, hadis_faiss.index,
+   hadis_id_map.pkl, .cache_models tanpa blobs, sunnah_map, data, fonts,
+   profil_model.json, app.ico). Muat turun awam disahkan HTTP 200,
+   Content-Length sepadan; `releases/latest` kekal `v1.2.0`.
+   Nota: token `Pustaka\github token.txt` sudah 401 - digunakan kelayakan
+   git tersimpan (GCM).
+
+9. **DMG macOS pertama (T7)** - workflow `release-macos.yml` (commit
+   `0209d06`) dicetus manual `versi=1.2.0`; larian
+   https://github.com/PustakaHadith/PustakaHadith/actions/runs/47999651973
+   **success 11 minit** (macos-latest). Hasil Release **prerelease**
+   https://github.com/PustakaHadith/PustakaHadith/releases/tag/v1.2.0-macos
+   dengan `PustakaHadith-1.2.0-arm64.dmg` **671.9 MB**
+   (sha256 `85ed6484e555...221ce2`), muat turun awam HTTP 200.
+   Dua pembetulan sebelum larian: `pyinstaller>=6.10` ditambah ke
+   `bina.sh` (tiada dalam `requirements.txt`); `python -m venv` ganti
+   `python3 -m venv` (elak Python sistem runner). Versi kekal **1.2.0**;
+   `releases/latest` kekal v1.2.0 (macOS = prerelease).
+
+10. **Landing macOS "coming soon" (T8)** - blok macOS (draf belum
+   commit) dalam `landing-page/index.html` (repo `Pustaka`) ditukar
+   kepada **Sedang dalam pembangunan / Coming soon**: tiada pautan DMG,
+   butang `aria-disabled` (opacity .55), teks BM+EN (`d4p`, `d4c`);
+   `p7`, `dl-note`, `q3a` dikemas (Windows tersedia; macOS akan
+   datang); JSON-LD `operatingSystem` kekal Windows sahaja. Commit
+   landing `fa8c37d` push `main` (Cloudflare auto-deploy) - live
+   disahkan: `Sedang dalam pembangunan` ada, `arm64.dmg` tiada.
+
+**Keputusan: Windows tidak terjejas; `semak.py` 383/383; Fasa 0 lulus.**
