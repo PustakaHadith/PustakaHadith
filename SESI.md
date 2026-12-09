@@ -2725,4 +2725,20 @@ pengesahan visual butang Kongsi FB (salin + tampal).
    landing `fa8c37d` push `main` (Cloudflare auto-deploy) - live
    disahkan: `Sedang dalam pembangunan` ada, `arm64.dmg` tiada.
 
+11. **Pengesahan DMG automatik (T9)** - skrip baharu
+    `scripts/macos/sahkan_dmg.sh` (integriti `hdiutil verify`, saiz,
+    nama fail, struktur `.app` + symlink Applications, `file` arm64,
+    versi Info.plist, aset data + folder, `codesign --verify --strict`)
+    dan `scripts/macos/uji_lancar.sh` (jalankan binari
+    `QT_QPA_PLATFORM=offscreen` 25 s; kesan crash guna `ps -o state=`
+    kerana `kill -0` berjaya pada zombie). `release-macos.yml` kini
+    menjalankan `Sahkan + uji DMG` sebelum terbit Release; workflow
+    manual baharu `verify-dmg-macos.yml` menyemak DMG sedia ada tanpa
+    bina semula. Commit `a6b6fa4` push `main`.
+    Larian runs/48204970582 **success** pada `v1.2.0-macos`: sha256
+    `85ed6484…221ce2` sama dengan rekod T7, saiz 704,529,512 bait,
+    arm64, Info.plist 1.2.0, aset lengkap, `codesign: sah` (adhoc),
+    **app kekal hidup 25 s tanpa crash import**. CI Windows/macOS
+    success. Had: ujian offscreen tidak meliputi UI/GPU/carian AI.
+
 **Keputusan: Windows tidak terjejas; `semak.py` 383/383; Fasa 0 lulus.**
