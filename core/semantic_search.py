@@ -10,9 +10,20 @@ lazy supaya UI boleh dimuatkan tanpa kegagalan jika pakej tidak dipasang.
 
 import os
 import pickle
+import sys
 import threading
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
+
+# macOS arm64: `faiss` (libomp) dan `torch` kedua-duanya membawa runtime
+# OpenMP. Diuji pada runner macos-latest (9 Dis 2026): bila faiss dimuat
+# dahulu (modul ini mengimportnya di bawah), encode model torch boleh
+# segfault (SIGSEGV -11) pada carian makna pertama. Hadkan OpenMP kepada
+# 1 utas SEBELUM faiss/torch dimuat; carian makna hanya encode satu
+# query, jadi tiada kesan prestasi bermakna. Windows/Linux tidak berubah.
+if sys.platform == "darwin":
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import config  # laluan pusat (INSTALLER.md §3): aset vs data pengguna
 
