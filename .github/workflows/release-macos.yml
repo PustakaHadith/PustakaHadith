@@ -70,8 +70,8 @@ jobs:
       - name: Bungkus DMG
         run: bash scripts/macos/bungkus_dmg.sh "${{ steps.versi.outputs.v }}"
 
-      - name: Sahkan DMG
-        run: ls -lh dist-macos/*.dmg
+      - name: Sahkan + uji DMG
+        run: bash scripts/macos/sahkan_dmg.sh "$(ls dist-macos/*.dmg)" "${{ steps.versi.outputs.v }}" --lancar
 
       - name: Terbit Release macOS
         uses: softprops/action-gh-release@v2

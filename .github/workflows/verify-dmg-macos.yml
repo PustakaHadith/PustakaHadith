@@ -1,0 +1,65 @@
+# Verify macOS DMG — sahkan DMG yang SUDAH diterbitkan tanpa bina semula.
+# Guna: Actions -> Verify macOS DMG -> Run workflow (tag lalai v1.2.0-macos).
+# Logik semakan sama seperti release-macos.yml (scripts/macos/sahkan_dmg.sh).
+name: Verify macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag Release (contoh v1.2.0-macos)"
+        required: true
+        default: "v1.2.0-macos"
+      versi:
+        description: "Versi tanpa v (kosong = ambil dari tag)"
+        required: false
+        default: ""
+      lancar:
+        description: "Uji lancar .app (offscreen)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-macos
+  cancel-in-progress: true
+
+jobs:
+  sahkan:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tentukan versi
+        id: versi
+        run: |
+          set -euo pipefail
+          V="${{ inputs.versi }}"
+          if [ -z "$V" ]; then
+            V="${{ inputs.tag }}"
+            V="${V#v}"
+            V="${V%-macos}"
+          fi
+          [ -n "$V" ] || { echo "GAGAL: versi tidak diketahui" >&2; exit 1; }
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          echo "Versi: $V"
+
+      - name: Muat turun DMG dari Release
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          mkdir -p dist-macos
+          gh release download "${{ inputs.tag }}" -R "${{ github.repository }}" -p '*.dmg' -D dist-macos
+          ls -lh dist-macos
+
+      - name: Sahkan DMG
+        run: |
+          set -euo pipefail
+          DMG="$(ls dist-macos/*.dmg)"
+          EXTRA=""
+          [ "${{ inputs.lancar }}" = "true" ] && EXTRA="--lancar"
+          bash scripts/macos/sahkan_dmg.sh "$DMG" "${{ steps.versi.outputs.v }}" $EXTRA
