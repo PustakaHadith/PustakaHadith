@@ -2741,4 +2741,19 @@ pengesahan visual butang Kongsi FB (salin + tampal).
     **app kekal hidup 25 s tanpa crash import**. CI Windows/macOS
     success. Had: ujian offscreen tidak meliputi UI/GPU/carian AI.
 
+12. **Ujian fungsian macOS + pembetulan segfault (T10)** - workflow
+    `uji-fungsi-macos.yml` + `scripts/macos/uji_fungsi_macos.py`:
+    muat turun `build-assets`, uji DB (62,169 hadis), FTS5 BM/Arab,
+    FAISS + model AI, dan render UI sebenar (Utama, Bukhari, Pencarian,
+    detail) dengan PNG sebagai artifact. Penemuan: segfault
+    (SIGSEGV -11) bila `faiss` dimuat sebelum encode torch (konflik
+    OpenMP macOS arm64); dibetulkan pada `core/semantic_search.py`
+    dengan `OMP_NUM_THREADS=1`/`MKL_NUM_THREADS=1` pada darwin
+    (commit `03255e6`; Windows tidak berubah - pytest 17, semak
+    383/383). Larian akhir 14/14 lulus (runs/48215158280). DMG dibina
+    semula (runs/48215617584): 707,777,890 bait, sha256
+    `2de5fe56…10404a`; verify runs/48217463982 lulus. Had: AI dalam
+    `.app` terbundle belum diuji terus; UI/GPU + Gatekeeper masih
+    perlukan Mac fizikal.
+
 **Keputusan: Windows tidak terjejas; `semak.py` 383/383; Fasa 0 lulus.**
