@@ -2764,3 +2764,118 @@ pengesahan visual butang Kongsi FB (salin + tampal).
     semula: teks coming soon ada, `arm64.dmg` tiada.
 
 **Keputusan: Windows tidak terjejas; `semak.py` 383/383; Fasa 0 lulus.**
+
+## Sesi 57 - 12 Disember 2026 (pembetulan penapis carian: kitab, bab, padanan tepat)
+
+**Laporan pengguna** (`cek semula proses pencarian.txt`), tiga isu:
+1. Pilih chip **Bukhari** + carian "riba" — hasil masih bercampur Malik,
+   Ahmad, Tirmidzi. Sepatutnya Bukhari sahaja (kecuali chip "Semua").
+2. Pilih bab **Haid** dalam Bukhari + carian — hasil termasuk kitab lain
+   dan semua bab Bukhari; sidebar pula menyenaraikan semua bab.
+3. Carian **"zina"** pada semua kitab memaparkan "Abu az-Zinad" (nama
+   perawi), bukan hadis tentang zina — mengelirukan.
+
+**Punca akar (dibuktikan dengan DB sebenar):**
+1. `SemanticWorker`/`semantic_search()` tidak menerima chip kitab. Dalam
+   mod lalai "Kedua-dua", hasil makna daripada SEMUA kitab dicampur ke
+   `_carian_hasil` selepas hasil kata kunci yang sudah ditapis. Diagnos
+   "riba": kata kunci Bukhari = 21 (semua Bukhari), tetapi 20 hasil
+   makna merentas darimi/malik/ahmad/nasai/tirmidzi/ibnu-majah/muslim.
+2. `_kitab_hantar_carian()` (carian dari halaman Senarai Hadis) hanya
+   mengunci chip kitab; `_kitab_bab` yang dipilih TIDAK dibawa dan
+   `_do_search()` sentiasa menetapkan `_carian_bab=None`.
+3. `db._to_match_query()` sentiasa menambah `*` pada perkataan terakhir:
+   `"zina"*` = **979** hasil berbanding `"zina"` tepat = **122**;
+   **843** daripada tambahan itu ialah "Zinad" (nama perawi).
+
+**Pembetulan:**
+- `core/semantic_search.py` — parameter `collection`; ambil calon
+  `top_k*20` (min 200) dari FAISS lalu tapis ikut `id_map` sehingga
+  `top_k`. Tiada metadata kitab dalam FAISS, jadi over-fetch diperlukan.
+- `ui/workers.py` — `SemanticWorker(collection=...)` dihantar ke
+  `semantic_search`.
+- `api/hadis_api.py` + `db.py` — carian berlapis: **AND tepat** →
+  **AND awalan** (hanya bila tepat 0) → **OR tepat** (fallback "hukum
+  riba", `meta["fallback"]`) → **OR awalan** (terakhir). Prefix tidak
+  lagi digunakan apabila carian tepat ada hasil.
+- `ui/pages_carian.py` — `_do_search(bab=..., kekalkan_bab=...)`;
+  `_carian_skop_bab` mengunci hasil DAN sidebar kepada satu bab;
+  `_tampal_gabungan` menapis hasil makna ikut `_search_slug` + bab;
+  label skop/jumlah menunjukkan nama bab dan kiraan dalam bab; facet
+  `book=None` dilabel "Tanpa bab" (bukan "None").
+- `ui/pages_kitab.py` — `_kitab_hantar_carian()` membawa
+  `(slug, _kitab_bab)` ke halaman Pencarian.
+- `ui/app_qt.py` — tukar saiz fon mengekalkan skop bab
+  (`kekalkan_bab=True`).
+
+**Ujian / bukti:**
+- `pytest tests` — **19 lulus** (2 ujian baharu: tepat-dahulu vs Zinad;
+  tapis koleksi semantic).
+- `semak.py` — **383/383 LULUS**.
+- Ujian offscreen `uji_skop_carian.py` — **13/13**: chip Bukhari "riba"
+  semua Bukhari; bab Haid dibawa, hasil + sidebar hanya `(bukhari, 6)`,
+  label "Sahih al-Bukhari · Haid (Datang Bulan)"; penapis pertahanan
+  hasil makna kitab lain.
+- Ujian offscreen mod "Kedua-dua" chip Bukhari "riba": 35 hasil, 20
+  semantik — **semua Bukhari**.
+- Diagnos DB: "zina" kini 122 hasil tepat (tiada "Zinad"); "riba"
+  Bukhari 21 (semua Bukhari); "haid" Bukhari 74 sebelum skop bab.
+
+**Had / nota:** Jadual `bab` hanya memetakan 31,322 daripada 62,169
+hadis; 287 hadis Bukhari (cth. 1890, 290 — teks berkaitan haid) tiada
+`book`. Carian ber-skop bab hanya meliputi hadis yang ada pemetaan;
+backfill `bab` ialah kerja data berasingan, bukan regresi carian.
+
+**Ujian pada EXE terbina (12 Dis 2026):** `dist\PustakaHadith\PustakaHadith.exe`
+78.8 MB. Isi `PYZ-00.pyz` disemak — `prefix` (db/api), `kekalkan_bab`
+dan `_carian_skop_bab` (pages_carian), `collection` (semantic_search,
+workers) memang hadir, jadi kod pembetulan benar-benar dibungkus.
+Larian sebenar: "zina" + Semua = **122 hasil** (tiada "Zinad");
+chip Bukhari + "riba" = label "21 hadis ditemui" dan semua kad serta
+facet bab dari Bukhari sahaja. Aliran penuh dalam EXE: Jelajah Kitab
+-> Bukhari -> bab **Haid (Datang Bulan)** -> cari "haid" = label
+"**25 hadis dalam bab dipilih (daripada 25 dijumpai)**", sidebar hanya
+facet "Bukhari · Haid (Datang Bulan)" dan semua kad `Bukhari 285–… ·
+Haid (Datang Bulan)` — tiada bab atau kitab lain. Pemerhatian: satu
+larian pertama tertutup sendiri selepas muat model (tiada
+minidump/WER); tidak berulang dalam larian-larian berikutnya —
+dipantau, bukan disahkan bug.
+
+---
+
+## Sesi 58 - 12 Disember 2026 (edaran v1.2.1 + pakej baharu)
+
+**Matlamat:** terbitkan semula semua pakej dengan pembetulan carian Sesi 57,
+naik versi ke **1.2.1**, dan kemas kini pintasan Start Menu.
+
+**Cap versi 1.2.1** - `VERSI.py`, kunci `semak.py` (10b),
+`installer/PustakaHadith.iss` (AppVersion + nama Setup),
+`installer/build_msix.ps1` (manifest 1.2.1.0 + nama MSIX),
+`msix/AppxManifest.xml`, `BUILD_ALL.bat`, `BINA.bat`, `CHANGELOG.md`,
+`installer/BUILD_MSIX.md`, `SENAFAIL_V121.md` (ganti `SENAFAIL_V120.md`).
+
+**Pakej dibina semula (12 Dis 2026):**
+- **EXE** `dist\PustakaHadith\PustakaHadith.exe` - **78.8 MB** (13:01);
+  `VERSI = "1.2.1"` disahkan dalam `PYZ-00.pyz`.
+- **ZIP** `PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip` -
+  **758.8 MB**.
+- **MSIX** `PustakaQH_dist\msix\PustakaHadith_1.2.1_x64.msix` -
+  **783.9 MB**, manifest **1.2.1.0**, identiti Store
+  (`PustakaHadith.PustakaHadith`), ditandatangani (ralat `signtool
+  verify` bagi rantai self-signed adalah normal).
+- **Setup** `Output\PustakaHadith-Setup-1.2.1-x64.exe` - **574.4 MB**,
+  `ProductVersion 1.2.1`; ISCC 656.5 s.
+
+**Pintasan Start Menu:** `Pustaka Hadith v1.2.0.lnk` dibuang;
+`Pustaka Hadith v1.2.1.lnk` dicipta di akar menu Mula -> EXE baharu
+(workdir + ikon disahkan). `installer\PustakaHadith.iss` kini menulis
+pintasan ke `{autoprograms}` (akar) dan `[InstallDelete]` membuang
+pintasan subfolder lama semasa naik taraf.
+
+**BUILD_ALL.bat:** tambah langkah **[4/4] Setup Inno** (sebelum ini
+hanya EXE + ZIP + MSIX) dan kemas kini semua label/saiz kepada 1.2.1.
+
+**Ujian:** `semak.py` **383/383 LULUS**; `pytest tests` **19 lulus**;
+ujian asap EXE baharu - hidup (tajuk `PustakaHadith`) dan ditutup
+dengan baik. Ujian carian penuh pada EXE 1.2.0 (Sesi 57) kekal sah
+kerana kod carian tidak berubah, hanya cap versi.

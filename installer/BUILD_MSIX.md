@@ -1,7 +1,7 @@
 # Dokumentasi Pembuatan MSIX - PustakaHadith
 
-> **Versi semasa:** 1.2.0 (25 November 2026)
-> **Cap versi tunggal:** `VERSI.py` → `VERSI = "1.2.0"`
+> **Versi semasa:** 1.2.1 (12 Disember 2026)
+> **Cap versi tunggal:** `VERSI.py` → `VERSI = "1.2.1"`
 
 ---
 
@@ -12,8 +12,8 @@
 | Item | Nilai |
 |---|---|
 | **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\dist\PustakaHadith\PustakaHadith.exe` |
-| **Saiz** | 74.3 MB |
-| **Tarikh** | 25 November 2026, 13:45 |
+| **Saiz** | 78.8 MB |
+| **Tarikh** | 12 Disember 2026, 13:01 |
 | **Build script** | `BINA.bat` atau `_rebuild.bat` |
 | **Spec file** | `PustakaHadith.spec` |
 | **Python** | `.venv-build\Scripts\python.exe` (Python 3.14.6) |
@@ -22,9 +22,9 @@
 
 | Item | Nilai |
 |---|---|
-| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.0-x64.zip` |
-| **Saiz** | 757.9 MB |
-| **Tarikh** | 25 November 2026, 13:51 |
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip` |
+| **Saiz** | 758.8 MB |
+| **Tarikh** | 12 Disember 2026 |
 | **Kandungan** | EXE + `_internal\` (hadis.db + semua dependencies) |
 | **Cipta dengan** | `Compress-Archive -Path "dist\PustakaHadith\*" -DestinationPath $zipPath` |
 
@@ -32,12 +32,23 @@
 
 | Item | Nilai |
 |---|---|
-| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.0_x64.msix` |
-| **Saiz** | 783 MB |
-| **Tarikh** | 25 November 2026, 13:53 |
-| **Versi manifest** | `1.2.0.0` |
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.1_x64.msix` |
+| **Saiz** | 783.9 MB |
+| **Tarikh** | 12 Disember 2026 |
+| **Versi manifest** | `1.2.1.0` |
+| **Ditandatangani** | Ya (self-signed; ralat rantai sijil semasa `signtool verify` adalah normal) |
 | **Build script** | `installer\build_msix.ps1` |
 | **Kandungan** | EXE + `_internal\` + `Assets\` + `AppxManifest.xml` |
+
+### 4. Setup (Inno Setup)
+
+| Item | Nilai |
+|---|---|
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\Output\PustakaHadith-Setup-1.2.1-x64.exe` |
+| **Saiz** | 574.4 MB |
+| **Tarikh** | 12 Disember 2026 |
+| **Versi produk** | 1.2.1 |
+| **Build script** | `installer\PustakaHadith.iss` (ISCC di `D:\tools\InnoSetup`) |
 
 ---
 
@@ -49,22 +60,22 @@ Sebelum build, pastikan versi dikemas kini di:
 
 1. **`VERSI.py`** (cap versi tunggal)
    ```python
-   VERSI = "1.2.0"
+   VERSI = "1.2.1"
    ```
 
 2. **`semak.py`** (versi dikunci untuk ujian)
    ```python
-   if VERSI != "1.2.0":
-       salah(f"VERSI dikunci 1.2.0 (edaran rasmi), sebenar {VERSI!r}")
+   if VERSI != "1.2.1":
+       salah(f"VERSI dikunci 1.2.1 (edaran rasmi), sebenar {VERSI!r}")
    ```
 
 3. **`installer\build_msix.ps1`** (versi MSIX manifest)
    ```powershell
    # Line 38: Identity Version
-   <Identity Name="$name" Publisher="$pub" Version="1.2.0.0" ... />
+   <Identity Name="$name" Publisher="$pub" Version="1.2.1.0" ... />
    
    # Line 72: Output filename
-   $msix = Join-Path $out "PustakaHadith_1.2.0_x64.msix"
+   $msix = Join-Path $out "PustakaHadith_1.2.1_x64.msix"
    ```
 
 4. **`dokumen\perubahan\CHANGELOG.md`** (tambah entry versi baru)
@@ -89,7 +100,7 @@ cd "D:\Pustaka Quran Hadis\Pustaka\PustakaHadith"
 
 ```powershell
 $sourceDir = "D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\dist\PustakaHadith"
-$zipPath = "D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.0-x64.zip"
+$zipPath = "D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip"
 
 # Padam ZIP lama jika wujud
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -98,7 +109,7 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path "$sourceDir\*" -DestinationPath $zipPath -Force
 ```
 
-**Output:** `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.0-x64.zip`
+**Output:** `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip`
 
 ### Langkah 4: Rebuild MSIX
 
@@ -107,7 +118,7 @@ Compress-Archive -Path "$sourceDir\*" -DestinationPath $zipPath -Force
 & "D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\installer\build_msix.ps1"
 ```
 
-**Output:** `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.0_x64.msix`
+**Output:** `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.1_x64.msix`
 
 **Nota:** SignTool verify error adalah normal (self-signed certificate).
 
@@ -142,8 +153,8 @@ D:\Pustaka Quran Hadis\Pustaka\
 │
 └── PustakaQH_dist\                   # Output final
     ├── msix\
-    │   └── PustakaHadith_1.2.0_x64.msix    # MSIX untuk Store
-    ├── PustakaHadith-portable-1.2.0-x64.zip # ZIP portable
+    │   └── PustakaHadith_1.2.1_x64.msix    # MSIX untuk Store
+    ├── PustakaHadith-portable-1.2.1-x64.zip # ZIP portable
     └── PustakaHadith\                # Copy EXE (untuk ujian)
         └── _internal\hadis.db
 ```
@@ -156,7 +167,7 @@ D:\Pustaka Quran Hadis\Pustaka\
 
 | Jenis | Saiz | Catatan |
 |---|---|---|
-| **EXE sahaja** | ~74 MB | Tanpa dependencies |
+| **EXE sahaja** | ~79 MB | Tanpa dependencies |
 | **ZIP lengkap** | ~758 MB | Dengan hadis.db + dependencies |
 | **MSIX lengkap** | ~783 MB | Untuk Microsoft Store |
 

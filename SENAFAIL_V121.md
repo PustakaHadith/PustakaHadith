@@ -1,7 +1,7 @@
-# Senarai Fail - PustakaHadith v1.2.0
+# Senarai Fail - PustakaHadith v1.2.1
 
-> **Tarikh:** 25 November 2026
-> **Versi:** 1.2.0
+> **Tarikh:** 12 Disember 2026
+> **Versi:** 1.2.1
 
 ---
 
@@ -19,27 +19,36 @@
 | Item | Nilai |
 |---|---|
 | **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\dist\PustakaHadith\PustakaHadith.exe` |
-| **Saiz** | 74.3 MB |
-| **Tarikh** | 25 November 2026, 13:45 |
+| **Saiz** | 78.8 MB |
+| **Tarikh** | 12 Disember 2026 |
 | **Build dengan** | `BINA.bat` atau `_rebuild.bat` |
 
 ### 3. ZIP (Portable)
 
 | Item | Nilai |
 |---|---|
-| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.0-x64.zip` |
-| **Saiz** | 757.9 MB |
-| **Tarikh** | 25 November 2026, 13:51 |
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip` |
+| **Saiz** | 758.8 MB |
+| **Tarikh** | 12 Disember 2026 |
 | **Kandungan** | EXE + `_internal\` (hadis.db + semua dependencies) |
 
 ### 4. MSIX (Microsoft Store)
 
 | Item | Nilai |
 |---|---|
-| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.0_x64.msix` |
-| **Saiz** | 783 MB |
-| **Tarikh** | 25 November 2026, 13:52 |
-| **Versi manifest** | `1.2.0.0` |
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.1_x64.msix` |
+| **Saiz** | 783.9 MB |
+| **Tarikh** | 12 Disember 2026 |
+| **Versi manifest** | `1.2.1.0` |
+
+### 5. Setup (Inno Setup)
+
+| Item | Nilai |
+|---|---|
+| **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\Output\PustakaHadith-Setup-1.2.1-x64.exe` |
+| **Saiz** | 574.4 MB |
+| **Tarikh** | 12 Disember 2026 |
+| **Versi produk** | 1.2.1 |
 
 ---
 
@@ -48,8 +57,8 @@
 ```
 D:\Pustaka Quran Hadis\Pustaka\
 ├── PustakaHadith\                    # Source code
-│   ├── VERSI.py                      # Cap versi tunggal (1.2.0)
-│   ├── semak.py                      # Ujian (381/381)
+│   ├── VERSI.py                      # Cap versi tunggal (1.2.1)
+│   ├── semak.py                      # Ujian (383/383)
 │   ├── main.py                       # Entry point
 │   ├── PustakaHadith.spec            # PyInstaller spec
 │   ├── BINA.bat                      # Build EXE
@@ -73,8 +82,8 @@ D:\Pustaka Quran Hadis\Pustaka\
 │
 └── PustakaQH_dist\                   # Output final
     ├── msix\
-    │   └── PustakaHadith_1.2.0_x64.msix    # MSIX untuk Store
-    ├── PustakaHadith-portable-1.2.0-x64.zip # ZIP portable
+    │   └── PustakaHadith_1.2.1_x64.msix    # MSIX untuk Store
+    ├── PustakaHadith-portable-1.2.1-x64.zip # ZIP portable
     └── PustakaHadith\                # Copy EXE (untuk ujian)
         └── _internal\hadis.db
 ```
@@ -128,3 +137,4 @@ powershell -ExecutionPolicy Bypass -File "installer\build_msix.ps1"
 | 1.0.2.0 | 18 Sep 2026 | 781.9 MB | MSIX asal (penuh) |
 | 1.1.0 | 9 Okt 2026 | 73.8 MB | Certified & Published ke Store |
 | 1.2.0 | 25 Nov 2026 | 783 MB | Buka max 85% + nav no. 2 |
+| 1.2.1 | 12 Dis 2026 | 783.9 MB | Pembetulan skop carian kitab/bab + padanan tepat "zina" |
