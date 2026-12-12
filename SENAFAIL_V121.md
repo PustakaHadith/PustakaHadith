@@ -19,7 +19,7 @@
 | Item | Nilai |
 |---|---|
 | **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\dist\PustakaHadith\PustakaHadith.exe` |
-| **Saiz** | 78.8 MB |
+| **Saiz** | 75.2 MB |
 | **Tarikh** | 12 Disember 2026 |
 | **Build dengan** | `BINA.bat` atau `_rebuild.bat` |
 

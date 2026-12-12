@@ -2827,7 +2827,7 @@ hadis; 287 hadis Bukhari (cth. 1890, 290 — teks berkaitan haid) tiada
 backfill `bab` ialah kerja data berasingan, bukan regresi carian.
 
 **Ujian pada EXE terbina (12 Dis 2026):** `dist\PustakaHadith\PustakaHadith.exe`
-78.8 MB. Isi `PYZ-00.pyz` disemak — `prefix` (db/api), `kekalkan_bab`
+75.2 MB. Isi `PYZ-00.pyz` disemak — `prefix` (db/api), `kekalkan_bab`
 dan `_carian_skop_bab` (pages_carian), `collection` (semantic_search,
 workers) memang hadir, jadi kod pembetulan benar-benar dibungkus.
 Larian sebenar: "zina" + Semua = **122 hasil** (tiada "Zinad");
@@ -2855,7 +2855,7 @@ naik versi ke **1.2.1**, dan kemas kini pintasan Start Menu.
 `installer/BUILD_MSIX.md`, `SENAFAIL_V121.md` (ganti `SENAFAIL_V120.md`).
 
 **Pakej dibina semula (12 Dis 2026):**
-- **EXE** `dist\PustakaHadith\PustakaHadith.exe` - **78.8 MB** (13:01);
+- **EXE** `dist\PustakaHadith\PustakaHadith.exe` - **75.2 MB** (13:01);
   `VERSI = "1.2.1"` disahkan dalam `PYZ-00.pyz`.
 - **ZIP** `PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip` -
   **758.8 MB**.

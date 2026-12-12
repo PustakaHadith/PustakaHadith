@@ -105,7 +105,7 @@ echo   SEMUA BUILD SELESAI v1.2.1
 echo  ============================================================
 echo.
 echo  Fail yang dicipta:
-echo   1. EXE:  dist\PustakaHadith\PustakaHadith.exe (78.8 MB)
+echo   1. EXE:  dist\PustakaHadith\PustakaHadith.exe (75.2 MB)
 echo   2. ZIP:  D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\PustakaHadith-portable-1.2.1-x64.zip (758.8 MB)
 echo   3. MSIX: D:\Pustaka Quran Hadis\Pustaka\PustakaQH_dist\msix\PustakaHadith_1.2.1_x64.msix (783.9 MB)
 echo   4. Setup: Output\PustakaHadith-Setup-1.2.1-x64.exe (574 MB)

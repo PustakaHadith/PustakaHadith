@@ -12,7 +12,7 @@
 | Item | Nilai |
 |---|---|
 | **Lokasi** | `D:\Pustaka Quran Hadis\Pustaka\PustakaHadith\dist\PustakaHadith\PustakaHadith.exe` |
-| **Saiz** | 78.8 MB |
+| **Saiz** | 75.2 MB |
 | **Tarikh** | 12 Disember 2026, 13:01 |
 | **Build script** | `BINA.bat` atau `_rebuild.bat` |
 | **Spec file** | `PustakaHadith.spec` |
@@ -167,7 +167,7 @@ D:\Pustaka Quran Hadis\Pustaka\
 
 | Jenis | Saiz | Catatan |
 |---|---|---|
-| **EXE sahaja** | ~79 MB | Tanpa dependencies |
+| **EXE sahaja** | ~75 MB | Tanpa dependencies |
 | **ZIP lengkap** | ~758 MB | Dengan hadis.db + dependencies |
 | **MSIX lengkap** | ~783 MB | Untuk Microsoft Store |
 
