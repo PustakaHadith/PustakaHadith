@@ -2885,11 +2885,12 @@ dan saiz aset disahkan sama dengan fail tempatan.
 `PustakaHadith.exe` sama byte dengan EXE `dist` (SHA-256 sama),
 `_internal\hadis.db` 353.9 MB, 19 fail model AI, manifest 1.2.1.0
 (identiti Store, x64). MSIX **tidak dipasang** pada mesin ini (elak
-menimpa app Store 1.2.0); pengguna memuat naik ke Microsoft Store dan
-menunggu pensijilan. Landing page v1.2.1 **live** di
-`https://pustakahadith.my` (commit repo `Pustaka` `67bcd85`): pautan
+menimpa app Store 1.2.0); pengguna memuat naik ke Microsoft Store,
+**pensijilan lulus dan v1.2.1 live** (Store API `LastUpdateDateUtc`
+2026-12-12T07:38:18Z). Landing page v1.2.1 **live** di
+`https://pustakahadith.my` (commit repo `Pustaka` `78ba455`): pautan
 Setup/ZIP v1.2.1, changelog carian kitab/bab + padanan tepat, kad
-Store menyatakan "menunggu pensijilan" (v1.2.0 kekal tersedia).
+Store "certified & live".
 
 **Ujian:** `semak.py` **383/383 LULUS**; `pytest tests` **19 lulus**;
 ujian asap EXE baharu - hidup (tajuk `PustakaHadith`) dan ditutup
