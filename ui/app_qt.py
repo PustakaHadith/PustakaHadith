@@ -493,7 +493,9 @@ class PustakaApp(PagesKitab, PagesRak, PagesCarian, PagesDetail,
                 self._render_kitab_shell()
                 self._load_kitab_page(self._kitab_page)
             elif idx == PAGES["search"] and self._search_q:
-                self._do_search(self._search_page)
+                # Kekalkan skop bab semasa tukar saiz fon -- bukan carian
+                # baharu, jadi jangan buang penapis yang sedang aktif.
+                self._do_search(self._search_page, kekalkan_bab=True)
             elif idx == PAGES["saved"]:
                 self._render_saved()
         except Exception:

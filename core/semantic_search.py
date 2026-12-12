@@ -213,6 +213,7 @@ def semantic_search(
     top_k: int = 10,
     min_score: float = 0.6,
     model_name: str = _DEFAULT_MODEL,
+    collection: Optional[str] = None,
 ) -> List[Dict]:
     """
     Carian semantik hadis berdasarkan makna soalan.
@@ -222,6 +223,11 @@ def semantic_search(
         top_k: Jumlah hasil teratas
         min_score: Threshold minimum cosine similarity (0-1)
         model_name: Model SentenceTransformer
+        collection: Jika diberi, tapis hasil kepada kitab ini SAHAJA
+            (chip kitab pada halaman Pencarian). FAISS tiada metadata
+            kitab, jadi carian mengambil lebih banyak calon (top_k*20)
+            dan menapis ikut id_map. Tanpa ini, chip "Bukhari" masih
+            memapar hadis Malik/Ahmad/Tirmidzi daripada padanan makna.
 
     Returns:
         List of dict: [{'hadis_id': int, 'collection': str, 'score': float}, ...]
@@ -238,18 +244,27 @@ def semantic_search(
     id_map = _load_id_map()
 
     query_vec = model.encode([_QUERY_PREFIX + query.strip()], convert_to_numpy=True, normalize_embeddings=True)
-    scores, indices = index.search(query_vec.astype(np.float32), top_k)
+    # Bila menapis ikut kitab, calon mesti lebih banyak daripada top_k
+    # supaya masih cukup hasil selepas penapisan (cth. 20 daripada 62k
+    # vektor hampir pasti bukan semua dari satu kitab).
+    k = top_k if not collection else min(int(index.ntotal),
+                                         max(top_k * 20, 200))
+    scores, indices = index.search(query_vec.astype(np.float32), k)
 
     results = []
     for score, idx in zip(scores[0], indices[0]):
         if idx == -1 or score < min_score:
             continue
         hid, coll = id_map[idx]
+        if collection and coll != collection:
+            continue
         results.append({
             "hadis_id": int(hid),
             "collection": coll,
             "score": float(score),
         })
+        if len(results) >= top_k:
+            break
 
     return results
 

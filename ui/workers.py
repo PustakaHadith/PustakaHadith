@@ -167,10 +167,14 @@ class SemanticWorker(_Base):
     failed = pyqtSignal(str, int)
     model_loading_started = pyqtSignal(int)  # token
 
-    def __init__(self, query, top_k=20, min_score=0.6, token=0, parent=None):
+    def __init__(self, query, top_k=20, min_score=0.6, token=0, parent=None,
+                 collection=None):
         super().__init__(api=None, parent=parent)
         self.query, self.top_k, self.min_score = query, top_k, min_score
         self.token = token
+        # Chip kitab halaman Pencarian: tapis hasil makna kepada kitab
+        # ini sahaja (FAISS tiada metadata kitab -- lihat semantic_search).
+        self.collection = collection
 
     def run(self):
         try:
@@ -180,7 +184,8 @@ class SemanticWorker(_Base):
                 self.model_loading_started.emit(self.token)
             from core.semantic_search import semantic_search
             results = semantic_search(
-                self.query, top_k=self.top_k, min_score=self.min_score)
+                self.query, top_k=self.top_k, min_score=self.min_score,
+                collection=self.collection)
             if not self._cancelled:
                 self.done.emit(results, self.token)
         except Exception as e:

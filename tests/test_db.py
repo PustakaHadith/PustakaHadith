@@ -66,3 +66,32 @@ def test_search_tiada(conn):
     res, total = search(conn, "xyzqwertytiadaditema")
     assert total == 0
     assert res == []
+
+
+def test_search_tepat_dahulu_bukan_awalan_nama(conn):
+    """Carian tepat mesti menang atas padanan awalan nama perawi.
+
+    Regresi pengguna: "zina" turut memadankan "Abu az-Zinad" (zina*)
+    sehingga 979 hasil berbanding 122 yang benar-benar mengandungi
+    "zina". Prefix hanya jadi fallback bila carian tepat 0.
+    """
+    conn.execute(
+        "INSERT INTO hadis(collection,hadis_id,arab,melayu,indonesia,arab_carian) "
+        "VALUES (?,?,?,?,?,?)",
+        ("bukhari", 3, "a", "hukum zina dalam islam", "indo", "a"),
+    )
+    conn.execute(
+        "INSERT INTO hadis(collection,hadis_id,arab,melayu,indonesia,arab_carian) "
+        "VALUES (?,?,?,?,?,?)",
+        ("bukhari", 4, "b", "Abu az-Zinad seorang perawi", "indo", "b"),
+    )
+    conn.commit()
+
+    res, total = search(conn, "zina")
+    assert total == 1
+    assert [r["hadis_id"] for r in res] == [3]
+
+    # Kata separuh tiada padanan tepat -> fallback awalan masih berfungsi.
+    res, total = search(conn, "zin")
+    assert total >= 1
+    assert any(r["hadis_id"] == 4 for r in res)

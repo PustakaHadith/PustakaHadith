@@ -262,7 +262,14 @@ class PagesKitab:
         self.search_bar.input.setText(q)
         self._kitab_carian.clear()
         self.go("search")
-        self._do_search(1)
+        # Jika sidebar Senarai Hadis sedang menapis satu bab, bawa skop
+        # itu ke halaman Pencarian. Tanpa ini, carian "haid" dari bab
+        # Haid Bukhari memapar SEMUA bab Bukhari (dan dahulu semua kitab
+        # melalui padanan makna).
+        bab = None
+        if self._kitab_bab is not None:
+            bab = (self._kitab_slug, self._kitab_bab)
+        self._do_search(1, bab=bab)
 
     # ── sidebar kiri ─────────────────────────────────────────────────
     def _kitab_sidebar(self, meta: dict, total) -> QFrame:

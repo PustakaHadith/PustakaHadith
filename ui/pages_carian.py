@@ -130,6 +130,7 @@ class PagesCarian:
 
         # ── Toolbar: togol kaedah + status (jam berputar) ─────────────
         self._carian_bab = None
+        self._carian_skop_bab = False
         self._carian_hasil = []
         self._carian_bab_rows = []
         self._carian_tapis = "semua"
@@ -235,9 +236,11 @@ class PagesCarian:
         except Exception:
             pass
         self._kemas_mod_carian()
-        # Cari semula dengan mod baharu bila ada query aktif.
+        # Cari semula dengan mod baharu bila ada query aktif. Skop bab
+        # (carian dari Senarai Hadis) dikekalkan -- tukar kaedah cari
+        # bukan bermakna tukar bab.
         if getattr(self, "_search_q", ""):
-            self._do_search(1)
+            self._do_search(1, kekalkan_bab=True)
 
     def _tambah_kad_carian(self, h, slug, hid):
         """Tambah satu kad dwibahasa ke panel hasil carian (lajur tunggal).
@@ -270,6 +273,7 @@ class PagesCarian:
         self._search_slug = None
         self._search_page = 1
         self._carian_bab = None
+        self._carian_skop_bab = False
         self._carian_hasil = []
         self._clear_carian_list()
         self._carian_reset_sidebar()
@@ -368,9 +372,22 @@ class PagesCarian:
             self._carian_scope_lbl.setText("Semua kitab")
             return
         self._carian_q_lbl.setText(f"'{q}'")
-        self._carian_scope_lbl.setText(
-            COLLECTION_META.get(self._search_slug, {}).get("name", "Semua kitab")
-            if self._search_slug else "Semua kitab")
+        scope = (COLLECTION_META.get(self._search_slug, {}).get("name", "Semua kitab")
+                 if self._search_slug else "Semua kitab")
+        if self._carian_bab is not None:
+            try:
+                from api.hadis_api import nama_bab_bm
+                nm = nama_bab_bm(self._carian_bab[0], self._carian_bab[1], "")
+            except Exception:
+                nm = ""
+            if nm:
+                scope = f"{scope} · {nm}"
+            # Skop bab: jumlah mesti kiraan dalam bab itu, bukan semua
+            # hasil kitab (label "X hadis ditemui" mesti sepadan senarai).
+            hasil = getattr(self, "_carian_hasil", []) or []
+            total = sum(1 for x in hasil
+                        if (x.get("collection"), x.get("book")) == self._carian_bab)
+        self._carian_scope_lbl.setText(scope)
         self._carian_total_lbl.setText(f"{total:,} hadis ditemui")
 
     def _carian_bina_bab_rows(self):
@@ -392,15 +409,25 @@ class PagesCarian:
             bek = QVBoxLayout(bekas)
             bek.setContentsMargins(0, 0, 0, 0)
             bek.setSpacing(4)
-            self._carian_tambah_bab_row(bek, None, "Semua hasil",
-                                        len(self._carian_hasil))
+            # Skop bab dikunci (carian dari Senarai Hadis): sidebar hanya
+            # memapar bab itu -- pengguna tidak boleh terpesong ke bab lain
+            # dalam kitab yang sama. Tanpa skop: papar semua facet bab.
+            skop = getattr(self, "_carian_skop_bab", False) \
+                and self._carian_bab is not None
+            if not skop:
+                self._carian_tambah_bab_row(bek, None, "Semua hasil",
+                                            len(self._carian_hasil))
             order = list(COLLECTION_META)
             for key in sorted(
                     agg,
                     key=lambda k: (order.index(k[0]) if k[0] in order else 99,
                                    k[1] or 0)):
+                if skop and key != self._carian_bab:
+                    continue
                 cnt, en = agg[key]
                 nm = nama_bab_bm(key[0], key[1], en)
+                if not nm:
+                    nm = "Tanpa bab" if key[1] is None else f"Bab {key[1]}"
                 short = COLLECTION_META.get(key[0], {}).get("short", key[0])
                 self._carian_tambah_bab_row(bek, key, f"{short} · {nm}", cnt)
             bek.addStretch(1)
@@ -434,6 +461,9 @@ class PagesCarian:
         if self._carian_bab == key:
             return
         self._carian_bab = key
+        # "Semua hasil" membuka semula semua facet; bab lain yang dipilih
+        # secara manual bukan lagi skop terkunci dari Senarai Hadis.
+        self._carian_skop_bab = False
         self._kemas_carian_bab_rows()
         self._carian_page = 1
         self._carian_render_panel(self._kw_meta, self._sem_res, self._kw_res, 1)
@@ -551,6 +581,14 @@ class PagesCarian:
         scope = ""
         if self._search_slug:
             scope = f" dalam {COLLECTION_META[self._search_slug]['name']}"
+        if self._carian_bab is not None:
+            try:
+                from api.hadis_api import nama_bab_bm
+                nm = nama_bab_bm(self._carian_bab[0], self._carian_bab[1], "")
+            except Exception:
+                nm = ""
+            if nm:
+                scope += f" · bab {nm}"
 
         # Senarai penuh (sudah ditapis bab jika ada). Paginasi di KLIEN
         # ke atas hasil sedia ada — sidebar bab & tapis kekal lengkap.
@@ -681,6 +719,7 @@ class PagesCarian:
         self._search_page = 1
         self._tok += 1                      # batal worker carian lama
         self._carian_bab = None
+        self._carian_skop_bab = False
         self._carian_page = 1
         self._carian_sibuk.hide()
         self._carian_timer.stop()
@@ -727,6 +766,7 @@ class PagesCarian:
         self._sem_res = []
         self._sem_gagal = None
         self._carian_bab = None
+        self._carian_skop_bab = False
         self._carian_page = 1
         self._carian_hasil = []
         self._carian_sibuk.hide()
@@ -770,7 +810,7 @@ class PagesCarian:
         self.toast.show_msg(f"📖 Membuka {nama} No. {n}…", 0)
         self.open_by_ref(slug, n, dari)
 
-    def _do_search(self, page=1):
+    def _do_search(self, page=1, bab=None, kekalkan_bab: bool = False):
         q = self.search_bar.text()
         if not q:
             return
@@ -785,7 +825,12 @@ class PagesCarian:
         self._kw_res = None
         self._kw_meta = {}
         self._sem_gagal = None
-        self._carian_bab = None
+        if not kekalkan_bab:
+            # `bab` = (collection, book) bila carian dimulakan dari
+            # Senarai Hadis yang sedang menapis satu bab. Skop ini
+            # dikunci: hasil DAN sidebar hanya bab tersebut.
+            self._carian_bab = bab
+            self._carian_skop_bab = bab is not None
         self._carian_page = 1
         self._clear_carian_list()
         self._carian_reset_sidebar()
@@ -838,7 +883,8 @@ class PagesCarian:
         SEBELUM muat model (pada carian makna pertama). UI papar
         "Memuatkan AI..." inline.
         """
-        worker = SemanticWorker(query, top_k=20, min_score=0.6, token=tok)
+        worker = SemanticWorker(query, top_k=20, min_score=0.6, token=tok,
+                                collection=self._search_slug)
         worker.done.connect(lambda results, t: self._on_semantic_search(results, t))
         worker.failed.connect(lambda msg, t: self._on_semantic_failed(msg, t))
         # Model loading indicator (Lazy Loading)
@@ -964,26 +1010,41 @@ class PagesCarian:
         self._carian_timer.stop()
 
         # Bina senarai hasil tunggal (dedupe semantik + keyword).
+        # Dua penapis pertahanan (v1.3):
+        #   1. `_search_slug` -- hasil makna MESTI dari kitab yang dipilih.
+        #      Sebelum ini SemanticWorker tidak tahu chip kitab, jadi
+        #      carian "riba" + Bukhari masih memapar Malik/Ahmad/Tirmidzi.
+        #   2. `_carian_skop_bab` -- carian dari Senarai Hadis yang menapis
+        #      satu bab mesti kekal dalam bab itu (bukan semua bab kitab).
+        bab_skop = self._carian_bab if getattr(self, "_carian_skop_bab", False) else None
         self._carian_hasil = []
         seen = set()
         for r in self._sem_res:
             slug, hid = r["collection"], r["hadis_id"]
+            if self._search_slug and slug != self._search_slug:
+                continue
             key = (slug, hid)
             if key in seen:
                 continue
             seen.add(key)
             h = self.api.get_hadis_by_id(slug, hid)
             if h:
+                if bab_skop is not None and (slug, h.get("book")) != bab_skop:
+                    continue
                 self._carian_hasil.append({
                     "h": h, "collection": slug, "hid": hid,
                     "book": h.get("book"), "nama_bab": h.get("nama_bab"),
                 })
         for h in self._kw_res:
             slug = h.get("collection", "")
+            if self._search_slug and slug != self._search_slug:
+                continue
             # search_hadis pulang `id` (bukan `hadis_id`) — guna mana-mana
             # yang ada supaya penapis dedupe tidak melanggar hasil sekitar
             # satu koleksi (bug: hadis_id sentiasa None -> 1 kad/koleksi).
             hid = h.get("hadis_id") or h.get("id")
+            if bab_skop is not None and (slug, h.get("book")) != bab_skop:
+                continue
             key = (slug, hid)
             if key in seen:
                 continue

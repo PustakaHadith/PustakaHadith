@@ -567,18 +567,36 @@ class HadisAPI:
                     f"ON h.rowid_pk=hadis_fts.rowid WHERE {where}", args
                 ).fetchone()[0]
 
-            # Fallback OR (kes "hukum riba"): FTS5 AND memerlukan SEMUA
-            # perkataan hadir. Bila AND pulang 0 hasil dan ada >1 perkataan,
-            # cuba OR supaya kad keyword tetap dipapar. `fallback` ditanda
-            # dalam meta (hanya jika OR benar-benar pulang hasil) supaya UI
-            # boleh papar nota "carian longgar". Kira dahulu, SELECT sekali.
+            # Fallback berlapis (v1.3):
+            #   1. AND tepat   -- perkataan penuh. "zina" TIDAK lagi
+            #      memadankan nama perawi "Zinad" (zina*) -- 979 vs 122.
+            #   2. AND awalan  -- hanya bila tepat 0 (kata separuh).
+            #   3. OR tepat    -- kes "hukum riba": AND=0 kerana tiada
+            #      hadis mengandungi SEMUA perkataan, tetapi setiap kata
+            #      ada berasingan. `fallback` ditanda untuk nota UI.
+            #   4. OR awalan   -- terakhir, kata separuh berbilang.
             fallback = False
-            m = _to_match_query(query)                 # AND (lalai)
+            m = _to_match_query(query)                 # AND tepat
             total = _kira(m)
-            if total == 0 and _to_match_query(query, "OR") != m:
-                m = _to_match_query(query, "OR")
-                total = _kira(m)
-                fallback = total > 0
+            if total == 0:
+                mp = _to_match_query(query, prefix=True)
+                if mp != m:
+                    n = _kira(mp)
+                    if n:
+                        m, total = mp, n
+            if total == 0:
+                mo = _to_match_query(query, "OR")      # OR tepat
+                if mo != m:
+                    n = _kira(mo)
+                    if n:
+                        m, total = mo, n
+                        fallback = True
+                    else:
+                        mo = _to_match_query(query, "OR", prefix=True)
+                        n = _kira(mo)
+                        if n:
+                            m, total = mo, n
+                            fallback = True
 
             where, args = "hadis_fts MATCH ?", [m]
             if slug:

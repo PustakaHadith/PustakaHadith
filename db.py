@@ -411,12 +411,18 @@ def get_one(conn, collection: str, hadis_id: int):
 _FTS_SPECIAL = re.compile(r'["*()^:{}\[\]]')
 
 
-def _to_match_query(q: str, gabung: str = "AND") -> str:
+def _to_match_query(q: str, gabung: str = "AND", prefix: bool = False) -> str:
     """Tukar input pengguna kepada query FTS5 yang selamat (elak SQL/FTS syntax error).
 
     `gabung` = "AND" (semua perkataan wajib) atau "OR" (mana-mana satu)
-    untuk fallback bila AND pulang 0 hasil. Perkataan akhir dibenarkan
-    prefix match dalam kedua-dua mod.
+    untuk fallback bila AND pulang 0 hasil.
+
+    `prefix` = benarkan perkataan TERAKHIR padan sebagai awalan. LALAI
+    False: carian mesti padan perkataan penuh. Prefix hanya digunakan
+    sebagai fallback bila carian tepat 0 hasil (pengguna menaip separuh
+    perkataan). Tanpa ini, "zina" turut memadankan nama perawi
+    "Zinad" (zina*) -- 979 hasil berbanding 122 yang benar-benar
+    mengandungi perkataan "zina", dan pengguna menyangka carian rosak.
 
     Query pengguna dibersihkan tashkeel dahulu -- index hadis_fts kini
     simpan `arab_carian` (tanpa harakat), jadi query bertashkeel penuh
@@ -427,8 +433,9 @@ def _to_match_query(q: str, gabung: str = "AND") -> str:
     terms = _terms(q)
     if not terms:
         return ""
-    # Setiap perkataan wajib ada; perkataan akhir dibenarkan prefix match
-    parts = [f'"{t}"' for t in terms[:-1]] + [f'"{terms[-1]}"*']
+    parts = [f'"{t}"' for t in terms]
+    if prefix:
+        parts[-1] = f'"{terms[-1]}"*'
     return f" {gabung} ".join(parts)
 
 
@@ -487,14 +494,33 @@ def search(conn, query: str, collection: str | None = None,
             f"ON h.rowid_pk=hadis_fts.rowid WHERE {where}", args
         ).fetchone()[0]
 
-    # Fallback OR: kira AND dahulu; jika 0 dan ada >1 perkataan (query
-    # OR berbeza), cuba OR. Kira dahulu, SELECT sekali sahaja.
+    # Lapisan carian (v1.3):
+    #   1. AND tepat   -- perkataan penuh; elak "zina" memadankan "Zinad".
+    #   2. AND awalan  -- hanya bila tepat 0 (pengguna menaip separuh kata).
+    #   3. OR tepat    -- fallback "hukum riba" (AND=0, setiap kata ada
+    #                     berasingan). `fallback` ditanda untuk nota UI.
+    #   4. OR awalan   -- terakhir, untuk kata separuh dalam carian berbilang.
     fallback = False
     total = _kira(m)
-    if total == 0 and _to_match_query(query, "OR") != m:
-        m = _to_match_query(query, "OR")
-        fallback = True
-        total = _kira(m)
+    if total == 0:
+        mp = _to_match_query(query, prefix=True)
+        if mp != m:
+            n = _kira(mp)
+            if n:
+                m, total = mp, n
+    if total == 0:
+        mo = _to_match_query(query, "OR")
+        if mo != m:
+            n = _kira(mo)
+            if n:
+                m, total = mo, n
+                fallback = True
+            else:
+                mo = _to_match_query(query, "OR", prefix=True)
+                n = _kira(mo)
+                if n:
+                    m, total = mo, n
+                    fallback = True
 
     where = "hadis_fts MATCH ?"
     args: list = [m]
