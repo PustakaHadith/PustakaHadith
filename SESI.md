@@ -2875,6 +2875,12 @@ pintasan subfolder lama semasa naik taraf.
 **BUILD_ALL.bat:** tambah langkah **[4/4] Setup Inno** (sebelum ini
 hanya EXE + ZIP + MSIX) dan kemas kini semua label/saiz kepada 1.2.1.
 
+**GitHub Release v1.2.1:** diterbitkan di
+`https://github.com/PustakaHadith/PustakaHadith/releases/tag/v1.2.1`
+(tag `v1.2.1` pada `f69ce74`) dengan 3 aset: Setup 574.4 MB,
+ZIP 758.8 MB, MSIX 783.9 MB; SHA-256 disenaraikan dalam nota release
+dan saiz aset disahkan sama dengan fail tempatan.
+
 **Ujian:** `semak.py` **383/383 LULUS**; `pytest tests` **19 lulus**;
 ujian asap EXE baharu - hidup (tajuk `PustakaHadith`) dan ditutup
 dengan baik. Ujian carian penuh pada EXE 1.2.0 (Sesi 57) kekal sah
